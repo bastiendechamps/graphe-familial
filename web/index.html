@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Graphe familial</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body class="empty">
+<canvas id="graph"></canvas>
+
+<main id="landing">
+  <div class="landing-card">
+    <h1>Graphe familial</h1>
+    <p>Transformez votre arbre généalogique en graphe interactif : recherche, liens de parenté, consanguinité.</p>
+    <label id="drop" class="drop" tabindex="0">
+      <input type="file" id="file-input" accept=".ged,.gedcom,text/plain" hidden>
+      <strong>Déposez votre fichier .ged ici</strong>
+      <span>ou cliquez pour le choisir</span>
+    </label>
+    <p id="load-status" class="hint-text" role="status"></p>
+    <p class="hint-text">Exportez le fichier GEDCOM depuis votre logiciel (Heredis, Geneatique, Ancestris, GeneWeb…). Il est lu dans votre navigateur : rien n'est envoyé sur Internet.</p>
+  </div>
+</main>
+
+<header id="toolbar">
+  <div class="brand">Graphe familial</div>
+  <div class="search-box" id="search-main">
+    <input type="search" placeholder="Rechercher une personne…" autocomplete="off" spellcheck="false">
+    <ul class="results"></ul>
+  </div>
+  <button id="btn-filters" class="ghost" title="Choisir qui est affiché">Filtres <span id="filter-badge"></span></button>
+  <button id="btn-path" class="ghost" title="Trouver le lien de parenté entre deux personnes">Chemin</button>
+  <button id="btn-cons" class="ghost" title="Unions entre apparentés et coefficient de consanguinité">Consanguinité</button>
+  <button id="btn-fit" class="ghost" title="Ajuster la vue">Ajuster</button>
+  <button id="btn-theme" class="ghost" title="Changer de thème">☾</button>
+  <button id="btn-fullscreen" class="ghost icon" title="Plein écran" aria-label="Plein écran">
+    <svg class="fs-on" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    <svg class="fs-off" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+  </button>
+  <label class="toggle" title="Afficher aussi les personnes non reliées à l'arbre principal"><input type="checkbox" id="chk-isolated"> Non reliés</label>
+  <button id="btn-export" class="platform-only" title="Télécharger une page HTML autonome contenant ce graphe, à ouvrir ou à mettre en ligne">Télécharger la page</button>
+  <button id="btn-open" class="ghost platform-only" title="Charger un autre fichier .ged">Autre fichier</button>
+</header>
+
+<section id="filter-panel" class="panel" hidden>
+  <div class="panel-head"><strong>Filtres</strong><button class="close" data-close="filter-panel" title="Fermer">×</button></div>
+  <div class="seg" id="f-mode" role="radiogroup">
+    <label title="Uniquement les ascendants directs de la racine (numérotation Sosa-Stradonitz)"><input type="radio" name="mode" value="sosa"><span>Sosa</span></label>
+    <label title="Ascendants, leurs descendants (lignes collatérales) et les descendants de la racine"><input type="radio" name="mode" value="blood"><span>Sang</span></label>
+    <label title="Toutes les personnes reliées à la racine, belle-famille comprise"><input type="radio" name="mode" value="all"><span>Tous</span></label>
+  </div>
+  <p class="hint-text" id="f-mode-hint"></p>
+  <div class="field" data-for="up">
+    <div class="field-head"><span>Générations au-dessus (ascendants)</span><output id="o-up"></output></div>
+    <input type="range" id="f-up" min="0" step="1">
+  </div>
+  <div class="field" data-for="down">
+    <div class="field-head"><span>Générations en dessous (descendants)</span><output id="o-down"></output></div>
+    <input type="range" id="f-down" min="0" step="1">
+  </div>
+  <div class="field" data-for="coll">
+    <div class="field-head"><span title="Jusqu'où suivre les autres enfants de chaque ancêtre. 0 = lignée directe seule, 1 = frères et sœurs des ancêtres, 2 = leurs enfants (cousins)…">Profondeur collatérale</span><output id="o-coll"></output></div>
+    <input type="range" id="f-coll" min="0" max="11" step="1">
+  </div>
+  <div class="field" data-for="dist">
+    <div class="field-head"><span title="Nombre maximal de liens de filiation/union entre la racine et une personne">Liens max depuis la racine</span><output id="o-dist"></output></div>
+    <input type="range" id="f-dist" min="1" step="1">
+  </div>
+  <label class="check" data-for="spouses"><input type="checkbox" id="f-spouses"> Inclure les conjoints</label>
+  <label class="check"><input type="checkbox" id="f-sosanum"> Afficher les numéros Sosa et surligner la lignée directe</label>
+  <div class="row between">
+    <span id="f-count" class="hint-text"></span>
+    <button id="btn-reset" class="ghost small">Réinitialiser</button>
+  </div>
+</section>
+
+<section id="path-panel" class="panel" hidden>
+  <div class="panel-head"><strong>Lien de parenté</strong><button class="close" data-close="path-panel" title="Fermer">×</button></div>
+  <div class="search-box" id="search-from"><input type="search" placeholder="De…" autocomplete="off"><ul class="results"></ul></div>
+  <div class="search-box" id="search-to"><input type="search" placeholder="À…" autocomplete="off"><ul class="results"></ul></div>
+  <label class="toggle"><input type="checkbox" id="chk-blood"> Liens du sang uniquement</label>
+  <div class="row">
+    <button id="btn-find">Trouver le lien</button>
+    <button id="btn-clear" class="ghost">Effacer</button>
+  </div>
+  <div id="path-result"></div>
+</section>
+
+<section id="cons-panel" class="panel" hidden>
+  <div class="panel-head"><strong>Consanguinité</strong><button class="close" data-close="cons-panel" title="Fermer">×</button></div>
+  <div id="cons-summary"></div>
+  <label class="check"><input type="checkbox" id="chk-conshl"> Surligner les unions consanguines sur le graphe</label>
+  <div class="seg" role="radiogroup">
+    <label title="Unions dont les deux conjoints sont des ancêtres de la racine"><input type="radio" name="cscope" value="root"><span>Ascendance de la racine</span></label>
+    <label title="Toutes les unions consanguines de l'arbre"><input type="radio" name="cscope" value="all"><span>Tout l'arbre</span></label>
+  </div>
+  <div id="cons-detail" hidden></div>
+  <ul id="cons-list"></ul>
+  <p class="hint-text">F = probabilité qu'un enfant ait reçu deux copies d'un même gène ancestral. Repères : enfant de frère et sœur 25 %, d'oncle et nièce 12,5 %, de cousins germains 6,25 %, de cousins issus de germains 1,56 %. Calcul limité aux ancêtres connus : c'est un minimum.</p>
+</section>
+
+<aside id="card" hidden></aside>
+<div id="tooltip" hidden></div>
+<button id="btn-clear-sel" hidden>✕ Effacer la sélection <kbd>Échap</kbd></button>
+<div id="legend">
+  <span id="stats"></span>
+  <span><i class="dot m"></i>Homme</span>
+  <span><i class="dot f"></i>Femme</span>
+  <span><i class="dot u"></i>Inconnu</span>
+  <span class="cons-key" hidden><i class="line cons"></i>Union consanguine · <i class="dot cons"></i>Enfant consanguin (F &gt; 0)</span>
+  <span class="sosa-key" hidden><i class="dot sosa"></i>Ascendant direct</span>
+  <span><i class="line"></i>Parent → enfant</span>
+  <span><i class="line spouse"></i>Union</span>
+  <span class="hint">Glisser les nœuds · molette pour zoomer · clic pour les détails</span>
+  <span class="ai-credit">Fait à l'aide de l'IA</span>
+</div>
+
+<script src="vendor/d3.min.js"></script>
+<script src="gedcom.js"></script>
+<script src="app.js"></script>
+<script src="main.js"></script>
+</body>
+</html>

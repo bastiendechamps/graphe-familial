@@ -1,0 +1,11 @@
+# Données généalogiques personnelles : ne jamais publier
+data/
+*.ged
+*.gedcom
+web.zip
+
+# Sorties de bundle.py (reconstruites par la CI)
+dist/
+
+.DS_Store
+node_modules/
