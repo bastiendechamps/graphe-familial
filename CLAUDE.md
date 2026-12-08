@@ -17,8 +17,8 @@ Après toute modification de `web/`, relancer `python3 bundle.py`.
 
 - Pas de médias : un .ged ne contient que les noms de fichiers des photos, donc seuls leurs titres sont affichés.
 - La consanguinité utilise des bitsets d'ascendance N×N : désactivée au-delà d'environ 22 000 personnes (message dans le panneau).
-- Toute balise `<script>` intégrée porte `data-cfasync="false"`, sinon Cloudflare Rocket Loader (utilisé par e-monsite) laisse la page blanche. `bundle.py` et l'export l'ajoutent ; ne pas le retirer.
-- Le site e-monsite de la mère de l'utilisateur (https://www.unarbreenlozere.com) héberge une ancienne version, anonymisée, dans `/medias/files/arbre-genealogique.html` (copie locale : `dist/arbre-genealogique.html`). Une mise à jour se fait désormais avec une page exportée ; l'iframe utilise un chemin relatif (`X-Frame-Options: sameorigin`) et un `?v=N` à incrémenter (cache d'une semaine).
+- Toute balise `<script>` intégrée porte `data-cfasync="false"`, sinon Cloudflare Rocket Loader (activé chez certains hébergeurs) laisse la page blanche. `bundle.py` et l'export l'ajoutent ; ne pas le retirer.
+- `examples/arbre-genealogique.html` (exemple du README et de GitHub Pages) est une page anonymisée produite par l'ancien script : la modifier directement (données JSON dans `window.FAMILY_DATA`), ne jamais la régénérer depuis `data/`, sinon l'anonymisation est perdue.
 
 ## Tester
 

@@ -67,7 +67,7 @@
       let html = await inlineAssets(PRISTINE);
       const title = `${fileName} — Graphe familial`.replace(/[<&]/g, c => (c === "<" ? "&lt;" : "&amp;"));
       html = html.replace(/<title>[^<]*<\/title>/, `<title>${title}</title>`)
-        // data-cfasync="false": keeps Cloudflare Rocket Loader (e.g. on e-monsite) from breaking the page
+        // data-cfasync="false": keeps Cloudflare Rocket Loader (enabled by some hosts) from breaking the page
         .replace("</head>", `<script data-cfasync="false">window.FAMILY_DATA = ${scriptSafe(JSON.stringify(data))};</script>\n</head>`);
       const a = document.createElement("a");
       a.href = URL.createObjectURL(new Blob([html], { type: "text/html" }));

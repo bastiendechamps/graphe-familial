@@ -6,7 +6,7 @@ Usage:
 
 Open the result in a browser, drop a .ged file on it, and use "Télécharger la page" to get a
 standalone HTML page with that tree baked in. The single file is also what gets uploaded to site
-builders that only accept individual files (e.g. e-monsite).
+builders that only accept individual files.
 """
 import re
 import sys
@@ -32,7 +32,7 @@ def main():
         if tag not in html:
             sys.exit(f"bundle: {tag} not found in index.html")
         code = safe((WEB / src).read_text(encoding="utf-8"))
-        # data-cfasync="false": stop Cloudflare Rocket Loader (used by e-monsite) from deferring the
+        # data-cfasync="false": stop Cloudflare Rocket Loader (enabled by some hosts) from deferring the
         # scripts through its own loader, which fails there and leaves the page blank
         html = html.replace(tag, '<script data-cfasync="false">\n' + code + "\n</script>")
     out.parent.mkdir(parents=True, exist_ok=True)
