@@ -298,6 +298,9 @@ body.empty > :not(#landing):not(script) { display: none !important; }
 .drop strong { font-size: 16px; }
 .drop span { color: var(--muted); font-size: 13px; }
 .drop:hover, .drop:focus-visible, .drop.over { border-color: var(--root); outline: none; }
+.example-link { font-size: 14px; }
+.example-link a { color: var(--root); font-weight: 600; text-decoration: none; }
+.example-link a:hover { text-decoration: underline; }
 #load-status:empty { display: none; }
 #load-status.error { color: var(--cons); }
 body.exported .platform-only { display: none; }
