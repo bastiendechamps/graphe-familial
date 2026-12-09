@@ -301,6 +301,8 @@ body.empty > :not(#landing):not(script) { display: none !important; }
 .example-link { font-size: 14px; }
 .example-link a { color: var(--root); font-weight: 600; text-decoration: none; }
 .example-link a:hover { text-decoration: underline; }
+.support-link { font-size: 13px; margin-top: 4px; color: var(--muted, inherit); }
+.support-link a { color: inherit; font-weight: 600; }
 #load-status:empty { display: none; }
 #load-status.error { color: var(--cons); }
 body.exported .platform-only { display: none; }
